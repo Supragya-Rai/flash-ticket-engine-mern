@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "Flash Ticket Engine API",
+    "description": "Complete REST API collection for Flash Ticket Engine (MERN + Redis Lua + BullMQ + Razorpay).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "eventId", "value": "" },
+    { "key": "bookingId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Register", "request": { "method": "POST", "url": "{{baseUrl}}/auth/register", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Test User\",\"email\":\"user@test.dev\",\"password\":\"Password123\",\"role\":\"customer\"}" } } },
+        { "name": "Login", "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"customer@flashticket.dev\",\"password\":\"Password@123\"}" } } },
+        { "name": "Refresh Token", "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh" } },
+        { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        { "name": "List Events", "request": { "method": "GET", "url": "{{baseUrl}}/events?page=1&limit=12" } },
+        { "name": "Trending Events", "request": { "method": "GET", "url": "{{baseUrl}}/events/trending" } },
+        { "name": "Upcoming Events", "request": { "method": "GET", "url": "{{baseUrl}}/events/upcoming" } },
+        { "name": "Get Event Details", "request": { "method": "GET", "url": "{{baseUrl}}/events/{{eventId}}" } },
+        { "name": "Live Availability", "request": { "method": "GET", "url": "{{baseUrl}}/events/{{eventId}}/availability" } }
+      ]
+    },
+    {
+      "name": "Bookings & Reservations",
+      "item": [
+        { "name": "Reserve & Create Booking", "request": { "method": "POST", "url": "{{baseUrl}}/bookings", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "body": { "mode": "raw", "raw": "{\"eventId\":\"{{eventId}}\",\"quantity\":2}" } } },
+        { "name": "My Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/bookings/my", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Booking Details", "request": { "method": "GET", "url": "{{baseUrl}}/bookings/{{bookingId}}", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Cancel Booking", "request": { "method": "POST", "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "body": { "mode": "raw", "raw": "{\"reason\":\"Changed plans\"}" } } },
+        { "name": "Download Ticket PDF", "request": { "method": "GET", "url": "{{baseUrl}}/bookings/{{bookingId}}/ticket", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        { "name": "Create Razorpay Order", "request": { "method": "POST", "url": "{{baseUrl}}/payments/create-order", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"bookingId\":\"{{bookingId}}\"}" } } },
+        { "name": "Verify Payment Signature", "request": { "method": "POST", "url": "{{baseUrl}}/payments/verify", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"bookingId\":\"{{bookingId}}\",\"razorpay_order_id\":\"order_xxx\",\"razorpay_payment_id\":\"pay_xxx\",\"razorpay_signature\":\"sig_xxx\"}" } } },
+        { "name": "Payment History", "request": { "method": "GET", "url": "{{baseUrl}}/payments/history", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Waiting Room Queue",
+      "item": [
+        { "name": "Join Queue", "request": { "method": "POST", "url": "{{baseUrl}}/queue/{{eventId}}/join", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Queue Status", "request": { "method": "GET", "url": "{{baseUrl}}/queue/{{eventId}}/status", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Leave Queue", "request": { "method": "DELETE", "url": "{{baseUrl}}/queue/{{eventId}}/leave", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    },
+    {
+      "name": "Admin & Analytics",
+      "item": [
+        { "name": "Admin Overview", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/admin/overview", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Timeseries", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/admin/timeseries?days=14", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Reconcile Inventory", "request": { "method": "POST", "url": "{{baseUrl}}/admin/reconcile", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } },
+        { "name": "Engine Metrics", "request": { "method": "GET", "url": "{{baseUrl}}/admin/metrics", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }] } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+const BOOKING_STATUS = {
+  PENDING: 'PENDING',
+  AWAITING_PAYMENT: 'AWAITING_PAYMENT',
+  CONFIRMED: 'CONFIRMED',
+  EXPIRED: 'EXPIRED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  REFUNDED: 'REFUNDED',
+};
+
+const BOOKING_TRANSITIONS = {
+  [BOOKING_STATUS.PENDING]: [
+    BOOKING_STATUS.AWAITING_PAYMENT,
+    BOOKING_STATUS.CONFIRMED,
+    BOOKING_STATUS.EXPIRED,
+    BOOKING_STATUS.FAILED,
+    BOOKING_STATUS.CANCELLED,
+  ],
+  [BOOKING_STATUS.AWAITING_PAYMENT]: [
+    BOOKING_STATUS.CONFIRMED,
+    BOOKING_STATUS.EXPIRED,
+    BOOKING_STATUS.FAILED,
+    BOOKING_STATUS.CANCELLED,
+  ],
+  [BOOKING_STATUS.CONFIRMED]: [BOOKING_STATUS.CANCELLED, BOOKING_STATUS.REFUNDED],
+  [BOOKING_STATUS.EXPIRED]: [],
+  [BOOKING_STATUS.FAILED]: [],
+  [BOOKING_STATUS.CANCELLED]: [BOOKING_STATUS.REFUNDED],
+  [BOOKING_STATUS.REFUNDED]: [],
+};
+
+const PAYMENT_STATUS = {
+  PENDING: 'PENDING',
+  SUCCESS: 'SUCCESS',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+};
+
+const RESERVATION_STATUS = {
+  ACTIVE: 'ACTIVE',
+  CONFIRMED: 'CONFIRMED',
+  EXPIRED: 'EXPIRED',
+  RELEASED: 'RELEASED',
+};
+
+function canTransitionBooking(fromStatus, toStatus) {
+  const allowed = BOOKING_TRANSITIONS[fromStatus];
+  return Array.isArray(allowed) && allowed.includes(toStatus);
+}
+
+function getPreviousStatusesFor(targetStatus) {
+  return Object.entries(BOOKING_TRANSITIONS)
+    .filter(([, nextStates]) => nextStates.includes(targetStatus))
+    .map(([state]) => state);
+}
+
+module.exports = {
+  BOOKING_STATUS,
+  BOOKING_TRANSITIONS,
+  PAYMENT_STATUS,
+  RESERVATION_STATUS,
+  canTransitionBooking,
+  getPreviousStatusesFor,
+};

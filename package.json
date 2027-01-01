@@ -1,0 +1,18 @@
+{
+  "name": "flash-ticket-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "High-Concurrency Flash-Sale & Ticket Booking Platform (MERN + Redis Lua + BullMQ + Socket.IO + Razorpay)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "seed": "npm --prefix backend run seed",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
